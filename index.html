@@ -57,6 +57,10 @@ header h1 span{color:var(--hhi);display:block}
 .links{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:center;font-weight:600}
 .theme{display:inline-flex;align-items:center;gap:8px;min-height:44px;border:2px solid var(--hink);background:transparent;color:var(--hink);border-radius:999px;padding:0 14px;font-weight:600;font-size:15px}
 .theme svg{width:18px;height:18px}
+[data-pg][hidden]{display:none!important}
+.links a.on{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:7px}
+.ptitle p{margin:8px 0 0;font-size:18px;max-width:620px}
+.ptitle h1{margin-bottom:4px}
 #acct button{min-height:44px;border:0;border-radius:999px;padding:0 16px;font-weight:700;font-size:15px;background:var(--hink);color:var(--hbg)}
 #acct .who{font-size:14px;font-weight:600;margin-right:8px}
 #acct .out{background:transparent;color:var(--hink);border:2px solid var(--hink)}
@@ -135,13 +139,16 @@ header p{margin:6px 0 0;opacity:.92}
 .note{font-size:14px;color:var(--mute);margin:12px 0 0}
 .status{font-size:13px;margin-top:12px;font-weight:500}
 </style>
-<header class="band" id="top">
+<header class="band">
   <div class="wrap">
     <nav class="brand" aria-label="Site">
-      <a class="logo" href="#top" aria-label="Off The Couch, home"><svg width="44" height="44" viewBox="0 0 100 100" aria-hidden="true"><path class="ls" d="M31 25 A37 37 0 1 0 69 25" fill="none" stroke-width="9" stroke-linecap="round"/><rect class="li" x="30" y="64" width="40" height="13" rx="4"/><rect class="li" x="24" y="57" width="11" height="20" rx="5"/><rect class="li" x="65" y="57" width="11" height="20" rx="5"/><rect class="li" x="34" y="55" width="32" height="8" rx="3" opacity=".45"/><rect class="ci" x="38" y="2" width="24" height="11" rx="4" transform="rotate(-8 50 7.5)"/><path class="cs" d="M50 20 V46" stroke-width="7" stroke-linecap="round"/><path class="cs" d="M42 28 V40 M58 28 V40" stroke-width="4" stroke-linecap="round"/></svg><span>FF THE COUCH</span></a>
-      <div class="links"><a href="#progress">Progress</a><a href="#plan">The plan</a><a href="#moves">Moves</a><button type="button" class="theme" id="theme" aria-label="Switch color mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path id="ticon" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg><span id="tlabel">Dark</span></button><span id="acct"></span></div>
+      <a class="logo" href="#today" aria-label="Off The Couch, home"><svg width="44" height="44" viewBox="0 0 100 100" aria-hidden="true"><path class="ls" d="M31 25 A37 37 0 1 0 69 25" fill="none" stroke-width="9" stroke-linecap="round"/><rect class="li" x="30" y="64" width="40" height="13" rx="4"/><rect class="li" x="24" y="57" width="11" height="20" rx="5"/><rect class="li" x="65" y="57" width="11" height="20" rx="5"/><rect class="li" x="34" y="55" width="32" height="8" rx="3" opacity=".45"/><rect class="ci" x="38" y="2" width="24" height="11" rx="4" transform="rotate(-8 50 7.5)"/><path class="cs" d="M50 20 V46" stroke-width="7" stroke-linecap="round"/><path class="cs" d="M42 28 V40 M58 28 V40" stroke-width="4" stroke-linecap="round"/></svg><span>FF THE COUCH</span></a>
+      <div class="links"><a href="#today" data-nav="today">Today</a><a href="#progress" data-nav="progress">Progress</a><a href="#plan" data-nav="plan">The plan</a><a href="#moves" data-nav="moves">Moves</a><button type="button" class="theme" id="theme" aria-label="Switch color mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path id="ticon" d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg><span id="tlabel">Dark</span></button><span id="acct"></span></div>
     </nav>
-    <div class="top">
+    <div class="ptitle" data-pg="progress" hidden><h1>Your progress</h1><p>Streaks, rounds this week and how your group is doing.</p></div>
+    <div class="ptitle" data-pg="plan" hidden><h1>The plan</h1><p>A 4-day rotation over 8 weeks, with more rounds every two weeks.</p></div>
+    <div class="ptitle" data-pg="moves" hidden><h1>Moves</h1><p>How to do every exercise, with an easier and a harder version of each.</p></div>
+    <div class="top" data-pg="today">
       <div>
         <h1>Get off the couch.<span>During the ads.</span></h1>
         <p id="sub">8 weeks of short rounds while you work or watch TV</p>
@@ -169,7 +176,7 @@ header p{margin:6px 0 0;opacity:.92}
       <p class="simsg2" id="simsg2" role="status"></p>
       <button type="button" id="siclose" class="silink">Not now</button>
     </div>
-    <div class="today-grid">
+    <div class="today-grid" data-pg="today">
       <section class="panel" aria-label="Today's rounds">
         <p class="kicker" id="dlabel"></p>
         <h2 class="wname" id="wname"></h2>
@@ -212,7 +219,7 @@ header p{margin:6px 0 0;opacity:.92}
 .log input,.log textarea{width:100%;font-size:16px;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;min-height:48px}
 .log textarea{resize:vertical;min-height:48px}
 </style>
-<section class="band">
+<section class="band" data-pg="today">
   <div class="wrap">
     <h2 id="ctitle">Today's two circuits</h2>
     <div class="two" id="circs"></div>
@@ -278,7 +285,7 @@ header p{margin:6px 0 0;opacity:.92}
 .wk{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .wk p{margin:0;color:var(--mute)}
 </style>
-<section class="band" id="progress" style="background:var(--card)">
+<section class="band" data-pg="progress" hidden>
   <div class="wrap">
     <div id="groups" hidden></div>
     <div id="everyone" hidden></div>
@@ -290,6 +297,12 @@ header p{margin:6px 0 0;opacity:.92}
     </div>
     <div class="wk"><h2 id="wtitle" style="margin:0">Week 1</h2><p id="wsets"></p></div>
     <div class="week" id="week"></div>
+    <div class="set">
+      <b style="color:var(--ink)">Settings for <span id="sname"></span></b>
+      <label for="rename">Name</label><input id="rename" maxlength="24">
+      <label for="start">Plan start date</label><input type="date" id="start">
+      <button id="premove" class="rm" hidden>Remove this person</button>
+    </div>
   </div>
 </section>
 
@@ -320,7 +333,7 @@ header p{margin:6px 0 0;opacity:.92}
 .set .rm[hidden]{display:none}
 .set input{font-size:16px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;background:var(--surface)}
 </style>
-<section class="band" id="plan">
+<section class="band" data-pg="plan" hidden>
   <div class="wrap">
     <h2>The 4-day rotation</h2>
     <div class="rot" id="rot"></div>
@@ -335,18 +348,13 @@ header p{margin:6px 0 0;opacity:.92}
       </div>
     </div>
 
-    <div class="sec" id="moves">
-      <h2>How to do every move</h2>
-      <div class="guide" id="guide"></div>
-      <p class="note">Stop any move that causes sharp pain. If you have joint, heart or other health problems, check with your doctor before starting. For weight loss, pair this with more daily walking and a modest cut in calories.</p>
-    </div>
+  </div>
+</section>
 
-    <div class="set">
-      <b style="color:var(--ink)">Settings for <span id="sname"></span></b>
-      <label for="rename">Name</label><input id="rename" maxlength="24">
-      <label for="start">Plan start date</label><input type="date" id="start">
-      <button id="premove" class="rm" hidden>Remove this person</button>
-    </div>
+<section class="band" data-pg="moves" hidden>
+  <div class="wrap">
+    <div class="guide" id="guide"></div>
+    <p class="note">Stop any move that causes sharp pain. If you have joint, heart or other health problems, check with your doctor before starting. For weight loss, pair this with more daily walking and a modest cut in calories.</p>
   </div>
 </section>
 
@@ -359,7 +367,7 @@ footer b{color:var(--band)}
 </style>
 <footer class="band">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="Off The Couch, back to top"><svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><path class="ls" d="M31 25 A37 37 0 1 0 69 25" fill="none" stroke-width="9" stroke-linecap="round"/><rect class="li" x="30" y="64" width="40" height="13" rx="4"/><rect class="li" x="24" y="57" width="11" height="20" rx="5"/><rect class="li" x="65" y="57" width="11" height="20" rx="5"/><rect class="li" x="34" y="55" width="32" height="8" rx="3" opacity=".45"/><rect class="ci" x="38" y="2" width="24" height="11" rx="4" transform="rotate(-8 50 7.5)"/><path class="cs" d="M50 20 V46" stroke-width="7" stroke-linecap="round"/><path class="cs" d="M42 28 V40 M58 28 V40" stroke-width="4" stroke-linecap="round"/></svg><span>FF THE COUCH</span></a>
+    <a class="logo" href="#today" aria-label="Off The Couch, home"><svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><path class="ls" d="M31 25 A37 37 0 1 0 69 25" fill="none" stroke-width="9" stroke-linecap="round"/><rect class="li" x="30" y="64" width="40" height="13" rx="4"/><rect class="li" x="24" y="57" width="11" height="20" rx="5"/><rect class="li" x="65" y="57" width="11" height="20" rx="5"/><rect class="li" x="34" y="55" width="32" height="8" rx="3" opacity=".45"/><rect class="ci" x="38" y="2" width="24" height="11" rx="4" transform="rotate(-8 50 7.5)"/><path class="cs" d="M50 20 V46" stroke-width="7" stroke-linecap="round"/><path class="cs" d="M42 28 V40 M58 28 V40" stroke-width="4" stroke-linecap="round"/></svg><span>FF THE COUCH</span></a>
     <p><b>The couch can wait.</b> Short rounds at commercial breaks and work breaks. This plan is general fitness guidance, not medical advice.</p>
   </div>
 </footer>
@@ -367,6 +375,16 @@ footer b{color:var(--band)}
 <script>
 {
 const root=document.documentElement;
+const PAGES={today:"Today",progress:"Your progress",plan:"The plan",moves:"Moves"};
+function route(){
+ let p=(location.hash||"").slice(1);if(!PAGES[p])p="today";
+ document.querySelectorAll("[data-pg]").forEach(el=>{el.hidden=el.dataset.pg!==p});
+ document.querySelectorAll("[data-nav]").forEach(a=>{const on=a.dataset.nav===p;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+ document.title=(p==="today"?"":PAGES[p]+" · ")+"Off The Couch";
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+route();
 const MOON="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z",SUN="M12 4V2M12 22v-2M4 12H2M22 12h-2M5.6 5.6 4.2 4.2M19.8 19.8l-1.4-1.4M5.6 18.4l-1.4 1.4M19.8 4.2l-1.4 1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z";
 const isDark=()=>root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
 function paintTheme(){const d=isDark();document.getElementById("ticon").setAttribute("d",d?SUN:MOON);document.getElementById("tlabel").textContent=d?"Light":"Dark";document.getElementById("theme").setAttribute("aria-label",d?"Switch to light mode":"Switch to dark mode")}
@@ -542,7 +560,7 @@ $("obtn").addEventListener("click",()=>{
  $("oname").value="";$("omin").value="";$("ocount").value="1";
  setRec(sel,{r});
 });
-$("week").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b)return;sel=b.dataset.d;render()});
+$("week").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b)return;sel=b.dataset.d;render();location.hash="today"});
 $("prev").addEventListener("click",()=>{sel=add(sel,-1);render()});
 $("next").addEventListener("click",()=>{sel=add(sel,1);render()});
 $("tod").addEventListener("click",()=>{sel=today();render()});
@@ -647,7 +665,14 @@ async function onUser(u){
  if(!u){if(cloudUser){location.reload();return}cloudUser=null;render();return}
  const localMe={...days("me")}, localStart=person("me").start, localCustom=state.custom||[];
  const pref=fdb.doc("users/"+u.uid);
- let prof;try{prof=await pref.get()}catch(e){cloudErr(e);return}
+ let prof;try{prof=await pref.get()}catch(e){console.error(e);
+  const code=(e&&e.code)||"unknown";
+  const why=code==="permission-denied"?"Your Firestore security rules are blocking it. Paste in the Off The Couch rules and click Publish."
+   :(code==="failed-precondition"||code==="not-found"||code==="unavailable")?"The Firestore database may not be created yet, or you're offline."
+   :"The database didn't respond.";
+  setStatus("Signed in as "+(u.email||"you")+", but couldn't reach the database ("+code+"). "+why);
+  const el=$("groups");if(el){el.hidden=false;el.innerHTML='<div class="gempty"><p><b>Signed in, but the database isn\'t reachable ('+esc(code)+').</b> '+esc(why)+'</p><button type="button" id="sout">Sign out</button></div>'}
+  $("signin").hidden=true;return}
  cloudUser=u;$("signin").hidden=true;
  const fallback=u.displayName||(u.email?u.email.split("@")[0]:"Me");
  if(!prof.exists){
