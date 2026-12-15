@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Off The Couch</title>
-<meta name="claude:search" content="Off The Couch is an 8-week workout tracker for exercising in short rounds while working at a desk or watching TV, with separate profiles for each person in a household. It rotates through legs, upper body, full-body cardio and recovery days, sets a number of rounds per day that grows each fortnight, and lets you tick off each round, log walks, runs or other activities in place of a round, track weight, and read how to do every move. Hot pink page (black in dark mode) with tall condensed headlines, a light and dark mode switch, big round buttons, weekly progress strip. Like a habit tracker crossed with a home dumbbell program.">
+<meta name="claude:search" content="Off The Couch is an 8-week workout tracker for exercising in short rounds while working at a desk or watching TV, with separate profiles for each person in a household. It rotates through legs, upper body, full-body cardio and recovery days, sets a number of rounds per day that grows each fortnight, and lets you tick off each round, log walks, runs or other activities in place of a round, track weight, and read how to do every move. Separate Today, Progress, Plan and Moves pages, a group leaderboard with day, week, month and year tabs and a sample group preview, 36 dumbbell and bodyweight moves in rotating mixes, and calorie-based swap suggestions. Hot pink page (black in dark mode) with tall condensed headlines, a light and dark mode switch, big round buttons, weekly progress strip. Like a habit tracker crossed with a home dumbbell program.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -71,8 +71,7 @@ header h1 span{color:var(--hhi);display:block}
 .eform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 @media(max-width:480px){.eform{grid-template-columns:minmax(0,1fr)}}
 .eform input{font-size:16px;min-height:48px;border:2px solid light-dark(#dadce0,#3a3c44);border-radius:12px;padding:0 12px;background:var(--surface);color:var(--ink)}
-.eform button{min-height:48px;border:0;border-radius:12px;background:#15171c;color:#fff;font-weight:700;padding:0 16px}
-:root[data-theme=dark] .eform button{background:#ff3e8a;color:#15171c}
+.eform button{min-height:48px;border:0;border-radius:12px;background:light-dark(#15171c,#ff3e8a);color:light-dark(#fff,#15171c);font-weight:700;padding:0 16px}
 .simsg2{font-weight:600}.simsg2:empty{display:none}
 .silink{justify-self:start;background:none;border:0;color:var(--mute);text-decoration:underline;min-height:40px;padding:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -110,11 +109,16 @@ header p{margin:6px 0 0;opacity:.92}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .chips button{min-height:40px;border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:0 14px;font-size:15px}
 .chips button.pick{border-color:var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
-.orow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.8fr) minmax(0,1fr) auto;gap:8px}
+.orow{display:flex;flex-wrap:wrap;gap:8px}
+.orow input,.orow select{flex:1 1 120px}
+.orow #oname{flex:2 1 180px}
 @media(max-width:480px){.orow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .orow input,.orow select{width:100%;font-size:16px;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 10px;min-height:48px}
 .orow button{min-height:48px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:800;padding:0 18px}
 .orow button:disabled{opacity:.5;cursor:default}
+.orow select[hidden]{display:none}
+.ohint{margin:0 0 10px;font-size:15px;color:var(--ink);font-weight:400}.ohint:empty{display:none}
+.ohint b{color:var(--pinkink)}
 .rd.on{background:var(--done);color:var(--bg)}
 .rd.extra{border-style:dashed;opacity:.55}
 .rd.extra.on{opacity:1}
@@ -186,12 +190,14 @@ header p{margin:6px 0 0;opacity:.92}
         <div class="meta"><span id="count"></span><span id="last"></span></div>
         <button class="big" id="logbtn">Log next round</button>
         <div class="other">
-          <p>Did something else instead? <span>A 10+ minute walk, run or ride can stand in for a round.</span></p>
+          <p>Did something else instead? <span>Pick an activity and enter the minutes. We'll suggest how many rounds it's worth, based on calories burned.</span></p>
           <div class="chips" id="chips"></div>
+          <p class="ohint" id="ohint" role="status"></p>
           <div class="orow">
             <input id="oname" placeholder="Activity" aria-label="Activity" maxlength="30">
             <input id="omin" type="number" min="1" inputmode="numeric" placeholder="Minutes" aria-label="Minutes">
-            <select id="ocount" aria-label="Counts as"><option value="1">= 1 round</option><option value="2">= 2 rounds</option><option value="3">= 3 rounds</option></select>
+            <select id="oint" aria-label="How hard" hidden><option value="easy">Easy effort</option><option value="moderate" selected>Moderate effort</option><option value="hard">Hard effort</option></select>
+            <select id="ocount" aria-label="Counts as"><option value="1">= 1 round</option><option value="2">= 2 rounds</option><option value="3">= 3 rounds</option><option value="4">= 4 rounds</option><option value="5">= 5 rounds</option><option value="6">= 6 rounds</option><option value="7">= 7 rounds</option><option value="8">= 8 rounds</option></select>
             <button id="obtn">Add</button>
           </div>
         </div>
@@ -262,15 +268,26 @@ header p{margin:6px 0 0;opacity:.92}
 .gcode{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;margin:0 0 14px}
 .gcode b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px;letter-spacing:3px;background:var(--surface);color:var(--ink);padding:2px 12px;border-radius:8px}
 .gcode button{min-height:40px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:10px;padding:0 12px;font-weight:600}
-.grow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.5em 6.5em;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px;min-height:52px}
+.grow{display:grid;grid-template-columns:1.6em minmax(0,9em) minmax(0,1fr) 3.5em 11em;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px;min-height:52px}
 .grow.me{border-color:var(--ink)}
 .grow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grow .n{text-align:right;font-weight:700}
 .grow .st{text-align:right;font-size:14px;font-weight:600}
-@media(max-width:520px){.grow{grid-template-columns:minmax(0,1fr) 3.5em;row-gap:6px}.grow .evb{grid-column:1/-1;order:3}.grow .st{grid-column:1/-1;text-align:left;order:4}}
+@media(max-width:600px){.subs{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid light-dark(#eceef1,#2a2c33)}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:9.5em}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-8.5em;color:var(--mute);font-size:13px}}
+@media(max-width:620px){.grow{grid-template-columns:1.6em minmax(0,1fr) 3.5em;row-gap:6px}.grow .evb{grid-column:2/-1;order:3}.grow .st{grid-column:2/-1;text-align:left;order:4}}
+.grow .rk{font-family:Anton,Impact,sans-serif;font-size:20px;line-height:1}
+.grow[data-p]{cursor:pointer}
+.lbtabs{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--surface);margin:6px 0 14px;flex-wrap:wrap}
+.lbtabs button{min-height:40px;border:0;border-radius:999px;padding:0 16px;font-weight:600;font-size:15px;background:transparent;color:var(--ink)}
+.lbtabs button.on{background:light-dark(#15171c,#ff3e8a);color:light-dark(#fff,#15171c)}
+.gtop .lbl{font-weight:600;color:var(--mute)}
 .gempty{background:var(--surface);color:var(--ink);border-radius:16px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .gempty p{margin:0}
 .gempty button{min-height:46px;border:0;border-radius:12px;background:#15171c;color:#fff;font-weight:700;padding:0 18px}
+.gempty button.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.gbtns{display:flex;gap:8px;flex-wrap:wrap}
+.sample{font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:700;letter-spacing:0;text-transform:none;vertical-align:middle;background:var(--surface);color:var(--ink);padding:3px 10px;border-radius:999px;margin-left:6px}
+.gcode .lbl{font-size:14px;color:var(--mute);flex-basis:100%}
 .gerr{color:var(--ink);font-weight:600;margin:0 0 10px}.gerr:empty{display:none}
 .gleave{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:40px;padding:0;font-size:14px}
 #everyone{margin-bottom:28px}
@@ -314,6 +331,8 @@ header p{margin:6px 0 0;opacity:.92}
 .rc.r b{background:var(--surface);color:var(--ink)}
 .rc h3{font-size:18px;margin-bottom:6px}
 .rc p{margin:0;font-size:14.5px;color:var(--mute)}
+.rc p.mx{margin-top:8px;color:var(--ink)}
+.rc p.mx b{display:inline;width:auto;height:auto;background:none;color:var(--ink);border-radius:0;margin:0 4px 0 0}
 .steps{margin:6px 0 0;display:grid;gap:10px}
 .step{display:grid;grid-template-columns:7em minmax(0,1fr);gap:12px;align-items:center}
 .step .lbl{font-weight:800}
@@ -325,6 +344,11 @@ header p{margin:6px 0 0;opacity:.92}
 .tips div{background:var(--card);border-radius:14px;padding:14px 16px;font-size:15px}
 .tips b{display:block;margin-bottom:2px}
 .guide{columns:2 380px;column-gap:28px}
+.subp{max-width:720px;margin:0 0 14px}
+.subs{width:100%;border-collapse:collapse;font-size:16px;background:var(--surface);color:var(--ink);border-radius:14px;overflow:hidden}
+.subs th,.subs td{text-align:left;padding:10px 14px;border-bottom:1px solid light-dark(#eceef1,#2a2c33)}
+.subs th{font-size:14px;color:light-dark(#5d6270,#a3a9b6);font-weight:600}
+.subs td:nth-child(n+2){font-variant-numeric:tabular-nums}
 .guide .ex{break-inside:avoid}
 .guide h3{font-size:14px;color:var(--mute);font-weight:600;margin:0 0 4px}
 .sec{margin-top:36px}
@@ -342,10 +366,17 @@ header p{margin:6px 0 0;opacity:.92}
       <h2>How many rounds a day</h2>
       <div class="steps" id="steps"></div>
       <div class="tips">
-        <div><b>Space them out</b>Leave 30–60 minutes between rounds: once an hour at your desk, or at commercial breaks.</div>
-        <div><b>Alternate circuits</b>Odd rounds (1, 3, 5, 7) use Circuit 1. Even rounds use Circuit 2. That way each muscle gets a break.</div>
+        <div><b>Twice through</b>A round means doing every move in the circuit, then going through the list again. It takes about 8 minutes. Leave 30–60 minutes between rounds, like once an hour at your desk or every couple of commercial breaks.</div>
+        <div><b>Alternate circuits</b>Odd rounds (1, 3, 5, 7) use Circuit 1. Even rounds use Circuit 2. Each time the 4-day cycle repeats, you move to the next mix, so the moves keep changing.</div>
         <div><b>Extra rounds count</b>Feel good? Keep going past your target. Dashed circles are bonus rounds.</div>
       </div>
+    </div>
+
+    <div class="sec">
+      <h2>Swap a round for something else</h2>
+      <p class="subp">One round is twice through a circuit, about 8 minutes of circuit training at roughly 6 METs. (A MET compares an activity's energy use to sitting still.) An activity counts for as many rounds as it burns in the same energy. The Today page does this math for you when you log something else.</p>
+      <div class="scroll"><table class="subs stack" id="subs"><thead><tr><th>Activity</th><th>METs</th><th>Minutes for 1 round</th><th>10 min</th><th>30 min</th></tr></thead><tbody></tbody></table></div>
+      <p class="note">MET values from the 2024 Adult Compendium of Physical Activities (pacompendium.com). Road-bike speeds are from the 2011 edition. These are averages, so your own burn depends on your weight, fitness and effort.</p>
     </div>
 
   </div>
@@ -408,15 +439,44 @@ const EX={
  twist:{n:"Russian twist",d:"15 lb · 10 per side",h:"Sit with knees bent and lean back slightly, keeping your back straight. Hold the dumbbell at your chest and rotate side to side, touching it beside each hip.",e:"No weight, feet on the floor.",x:"Lift your feet."},
  tri:{n:"Overhead tricep extension",d:"15 lb · 10 reps",h:"Hold one dumbbell overhead with both hands. Keeping your elbows pointed forward and close to your head, lower the weight behind your head, then straighten your arms.",e:"Use a lighter weight.",x:"Take 3 seconds to lower."},
  walk:{n:"Easy walk",d:"10 minutes",h:"Walk indoors or out at a comfortable pace. Pacing during a phone call counts.",e:"5 minutes.",x:"15 minutes, or a brisker pace."},
+ sumo:{n:"Sumo squat",d:"20 lb · 12 reps",h:"Stand with feet wider than your shoulders, toes turned out, holding one dumbbell by the end between your legs. Sit straight down, keeping your knees pushed out over your toes, then stand and squeeze your glutes.",e:"No weight, and a shallower squat.",x:"Pause 2 seconds at the bottom."},
+ stepup:{n:"Step-up",d:"15 lb each hand · 10 per leg",h:"Use a sturdy bottom stair or step. Put your whole foot on it and push through that heel to stand all the way up, then step back down with control. Finish one leg, then switch.",e:"No weights, and a lower step.",x:"Hold 20 lb, or use a higher step."},
+ split:{n:"Split squat",d:"15 lb each hand · 8 per leg",h:"Take a long stride, back heel lifted. Keeping your chest tall, lower straight down until your back knee nearly touches the floor, then push back up. Stay in the same stance for all reps, then switch legs.",e:"No weights, hold a chair.",x:"Rest your back foot on a chair seat."},
+ bridge:{n:"Glute bridge",d:"20 lb on hips · 15 reps",h:"Lie on your back, knees bent, feet flat and hip-width apart, a dumbbell resting on your hips. Squeeze your glutes to lift your hips until your body is straight from knees to shoulders, pause, then lower.",e:"No weight.",x:"One leg at a time."},
+ splank:{n:"Side plank",d:"Bodyweight · 20 sec per side",h:"Lie on one side with your elbow under your shoulder. Lift your hips so your body forms a straight line from head to feet, and hold. Switch sides.",e:"Bend your knees and rest on them.",x:"Lift your top leg."},
+ wallsit:{n:"Wall sit",d:"Bodyweight · 30–45 sec",h:"Lean your back flat against a wall and slide down until your knees are bent about 90°, knees over ankles. Hold, breathing steadily.",e:"Sit higher, knees less bent.",x:"Hold a dumbbell on your lap."},
+ latlunge:{n:"Lateral lunge",d:"15 lb · 8 per side",h:"Hold a dumbbell at your chest. Take a big step to the side, bend that knee and sit your hips back while the other leg stays straight. Push back to the middle and switch sides.",e:"No weight, smaller step.",x:"Pause at the bottom."},
+ legraise:{n:"Lying leg raise",d:"Bodyweight · 12 reps",h:"Lie on your back with hands under your hips. Keeping your lower back pressed down, raise straight legs to vertical, then lower slowly without letting your feet touch the floor.",e:"Bend your knees.",x:"Lower over 4 seconds."},
+ deadbug:{n:"Dead bug",d:"Bodyweight · 8 per side",h:"Lie on your back, arms pointing up, knees bent at 90° above your hips. Press your lower back into the floor, then slowly lower one arm and the opposite leg toward the floor, return, and switch sides.",e:"Move only your legs.",x:"Hold a light dumbbell in both hands."},
+ floorpress:{n:"Floor press",d:"20 lb each hand · 12 reps",h:"Lie on your back, knees bent, holding the dumbbells over your chest. Lower until your upper arms touch the floor, elbows about 45° from your body, then press back up.",e:"Use 15 lb.",x:"Take 3 seconds to lower."},
+ rfly:{n:"Reverse fly",d:"15 lb each hand · 12 reps",h:"Hinge forward at the hips with a flat back, arms hanging under your shoulders and a slight bend in your elbows. Raise the weights out to the sides by squeezing your shoulder blades together, then lower slowly.",e:"Go lighter, or do it seated, leaning forward.",x:"Pause 2 seconds at the top."},
+ latraise:{n:"Lateral raise",d:"15 lb each hand · 10 reps",h:"Stand with dumbbells at your sides. With a slight bend in your elbows, raise your arms out to the sides to shoulder height, then lower slowly. Don't shrug.",e:"One arm at a time, or lighter.",x:"Take 3 seconds to lower."},
+ hammer:{n:"Hammer curl",d:"20 lb each hand · 10 reps",h:"Hold the dumbbells at your sides with palms facing in. Curl them to your shoulders keeping your elbows by your sides and palms still facing in, then lower slowly.",e:"Use 15 lb.",x:"Pause at the top."},
+ dips:{n:"Chair dips",d:"Bodyweight · 10 reps",h:"Sit on the edge of a sturdy chair that won't slide, hands gripping the edge beside your hips. Slide forward and lower your body by bending your elbows to about 90°, then press back up.",e:"Keep your knees bent and feet close.",x:"Straighten your legs."},
+ burpee:{n:"Step-back burpee",d:"Bodyweight · 8 reps",h:"Squat and put your hands on the floor, step your feet back into a plank, step them forward again, then stand up tall. No jumping needed.",e:"Hands on a chair instead of the floor.",x:"Jump back and forward, and add a jump at the top."},
+ skaters:{n:"Skaters",d:"45 sec",h:"Hop or step to the side onto one foot, swinging the other leg behind you, like a speed skater. Then go the other way, keeping a steady rhythm.",e:"Step side to side, no hop.",x:"Bigger, faster hops."},
+ climbers:{n:"Mountain climbers",d:"30 sec",h:"Start in a high plank, hands under your shoulders. Drive one knee toward your chest, then switch legs in a steady running motion, keeping your hips level.",e:"Hands on a chair, slower pace.",x:"Go faster."},
+ bicycle:{n:"Bicycle crunch",d:"Bodyweight · 10 per side",h:"Lie on your back, hands lightly behind your head. Bring one knee in as you rotate the opposite elbow toward it, then switch in a slow pedalling motion.",e:"Keep one foot on the floor.",x:"Slow it down."},
+ highknees:{n:"High knees",d:"45 sec",h:"Run in place, lifting your knees toward hip height and pumping your arms.",e:"March with high knees.",x:"Go faster."},
+ boxing:{n:"Shadow boxing",d:"1 minute",h:"Stand with one foot slightly forward, fists up by your cheeks. Throw quick straight punches, alternating arms, and stay light on your feet.",e:"Slower pace.",x:"Hold 5 lb weights, or add squats between combinations."},
  stretch:{n:"Stretch",d:"5 minutes",h:"Stretch your hamstrings, hips, chest and shoulders, holding each one for 20–30 seconds without bouncing.",e:"Do them seated.",x:"Add a second round of each."}
 };
 const DAYS={
- A:{name:"Legs & core",why:"Big leg muscles burn the most energy.",c1:["goblet","rdl"],c2:["lunge","calf","plank"]},
- B:{name:"Upper body & core",why:"Chest, back, shoulders and arms.",c1:["pushup","row"],c2:["press","curl","situp"]},
- C:{name:"Full body & cardio",why:"Gets your heart rate up.",c1:["thruster","jacks"],c2:["pushup","twist","tri"]},
- R:{name:"Recovery",why:"Muscles rebuild. Keep moving lightly.",c1:["walk"],c2:["stretch"]}
+ A:{name:"Legs & core",why:"Big leg muscles burn the most energy.",mixes:[
+  {c1:["goblet","rdl"],c2:["lunge","calf","plank"]},
+  {c1:["sumo","stepup"],c2:["split","bridge","splank"]},
+  {c1:["latlunge","wallsit"],c2:["goblet","legraise","deadbug"]}]},
+ B:{name:"Upper body & core",why:"Chest, back, shoulders and arms.",mixes:[
+  {c1:["pushup","row"],c2:["press","curl","situp"]},
+  {c1:["floorpress","rfly"],c2:["latraise","hammer","deadbug"]},
+  {c1:["pushup","rfly"],c2:["dips","latraise","bicycle"]}]},
+ C:{name:"Full body & cardio",why:"Gets your heart rate up.",mixes:[
+  {c1:["thruster","jacks"],c2:["pushup","twist","tri"]},
+  {c1:["burpee","skaters"],c2:["climbers","dips","bicycle"]},
+  {c1:["highknees","boxing"],c2:["thruster","climbers","splank"]}]},
+ R:{name:"Recovery",why:"Muscles rebuild. Keep moving lightly.",mixes:[{c1:["walk"],c2:["stretch"]}]}
 };
-const PHASES=[{w:"Weeks 1–2",r:4,s:"1 set of each move"},{w:"Weeks 3–4",r:6,s:"1 set of each move"},{w:"Weeks 5–6",r:8,s:"1–2 sets, add reps"},{w:"Weeks 7–8",r:8,s:"2 sets, slower lowering, heavier where you can"}];
+const PHASES=[{w:"Weeks 1–2",r:4,s:"twice through the circuit"},{w:"Weeks 3–4",r:6,s:"twice through the circuit"},{w:"Weeks 5–6",r:8,s:"twice through, add 2–3 reps per move"},{w:"Weeks 7–8",r:8,s:"twice through, slower lowering, heavier where you can"}];
 const KEY="deskplan.v1";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -427,7 +487,19 @@ const diff=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
 const today=()=>iso(new Date());
 const tfmt=ms=>new Date(ms).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
 const ts=x=>x&&typeof x==="object"?x.t:x;
-const PRESETS=["Walk","Run","Jog in place","Bike","Stairs","Dance"];
+// MET values: 2024 Adult Compendium of Physical Activities (pacompendium.com); road-bike speeds from the 2011 Compendium.
+const ACTS=[
+ {n:"Walk, easy",met:3.5,c:"17160"},{n:"Walk, moderate",met:3.8,c:"17190",note:"2.8–3.4 mph"},{n:"Walk, brisk",met:4.8,c:"17200",note:"3.5–3.9 mph"},
+ {n:"Hike",met:5.3,c:"17082"},{n:"Jog",met:7.5,c:"12020"},{n:"Run",met:9.3,c:"12050",note:"10-min mile"},
+ {n:"Stairs",met:6.8,c:"17131"},{n:"Bike, easy",met:4.0,c:"01010",note:"under 10 mph"},{n:"Bike, moderate",met:8.0,c:"01030",note:"12–14 mph"},
+ {n:"Spin class",met:9.0,c:"01270"},{n:"Elliptical",met:5.0,c:"02048"},{n:"Rowing machine",met:5.0,c:"02071"},
+ {n:"Jump rope",met:11.0,c:"02068"},{n:"Dance workout",met:6.5,c:"02310"},{n:"Yoga",met:2.3,c:"02175"}];
+const PRESETS=ACTS.map(a=>a.n);
+const ROUND_MET=6.0, ROUND_MIN=8; // one round = twice through a circuit ≈ 8 minutes of bodyweight circuit training (Compendium 02032, 6.0 METs)
+const INTENSITY={easy:3.5,moderate:5,hard:8};
+const actMet=n=>{const a=ACTS.find(x=>x.n.toLowerCase()===String(n).trim().toLowerCase());return a?a.met:null};
+const suggestRounds=(met,min)=>Math.max(0,Math.floor(met*min/(ROUND_MET*ROUND_MIN)+0.25));
+const minPerRound=met=>Math.max(1,Math.round(ROUND_MET*ROUND_MIN/met));
 
 const KEY2="deskplan.v2";
 let state={people:[{id:"me",name:"Me",start:"2026-12-13"}],cur:"me",custom:[],data:{me:{}}};
@@ -451,11 +523,40 @@ function infoS(d,start){
  const ph=PHASES[Math.min(Math.floor((week-1)/2),3)];
  return{n,type,week,ph,target:type==="R"?3:ph.r};
 }
+function mixOf(i){const D=DAYS[i.type];const k=Math.floor(i.n/4)%D.mixes.length;return{...D.mixes[k],k,count:D.mixes.length}}
 function rec(d,pid){return days(pid)[d]||{r:[],walk:"",weight:"",notes:""}}
 function done(d,pid){return (rec(d,pid).r||[]).filter(Boolean).length}
 function met(d,pid){const i=info(d,pid);return !!i.type&&done(d,pid)>=i.target}
 function exHTML(id,open){const e=EX[id];return `<details class="ex"${open?" open":""}><summary><b>${e.n}</b><span>${e.d}</span></summary><p class="how">${e.h}</p><div class="alt"><div><b>Easier</b>${e.e}</div><div><b>Harder</b>${e.x}</div></div></details>`}
 const multi=()=>state.people.length>1;
+const LBP={day:"Today",week:"This week",month:"This month",year:"This year"};
+let lbp="week";try{const v=localStorage.getItem("otc.lbp");if(LBP[v])lbp=v}catch(e){}
+function periodStart(t,p){if(p==="day")return t;if(p==="week"){const d=parse(t);return add(t,-((d.getDay()+6)%7))}if(p==="month")return t.slice(0,8)+"01";return t.slice(0,5)+"01-01"}
+function lbStats(m,p){
+ const t=today(), st=String(m.start||t), r=m.rounds||{};
+ const ok=d=>{const k=infoS(d,st);return !!k.type&&(+r[d]||0)>=k.target};
+ let streak=0,d=ok(t)?t:add(t,-1);while(streak<1000&&infoS(d,st).type&&ok(d)){streak++;d=add(d,-1)}
+ const i=infoS(t,st),c=+r[t]||0;
+ let total=0,goal=0,days=0;const from=periodStart(t,p);
+ for(let x=from>st?from:st;x<=t;x=add(x,1)){if(!infoS(x,st).type)continue;days++;total+=+r[x]||0;if(ok(x))goal++}
+ return{c,target:i.target,active:!!i.type,total,goal,days,streak};
+}
+function lbHTML(members,meId,clickable){
+ const rows=members.map(m=>({...m,s:lbStats(m,lbp)}));
+ const val=x=>lbp==="day"?x.s.c:x.s.total;
+ rows.sort((a,b)=>val(b)-val(a)||b.s.streak-a.s.streak||String(a.name).localeCompare(String(b.name)));
+ const top=Math.max(1,...rows.map(val));
+ let rank=0,prev=null;
+ const tabs=`<div class="lbtabs" role="group" aria-label="Leaderboard period">${Object.keys(LBP).map(k=>`<button type="button" data-lbp="${k}" class="${k===lbp?"on":""}" aria-pressed="${k===lbp}">${k[0].toUpperCase()+k.slice(1)}</button>`).join("")}</div>`;
+ const body=rows.map((x,idx)=>{const v=val(x);if(v!==prev){rank=idx+1;prev=v}
+  const pc=lbp==="day"?(x.s.target?Math.min(100,x.s.c/x.s.target*100):0):Math.min(100,v/top*100);
+  const metCls=lbp==="day"?(x.s.target&&x.s.c>=x.s.target):false;
+  const num=lbp==="day"?(x.s.active?x.s.c+"/"+x.s.target:"—"):v;
+  const sub=lbp==="day"?`${x.s.streak}-day streak`:`${x.s.goal}/${x.s.days} days met · ${x.s.streak}-day streak`;
+  const me=x.id===meId;
+  return `<div class="grow${me?" me":""}"${clickable?` data-p="${esc(x.id)}" role="button" tabindex="0"`:""}><span class="rk">${rank}</span><b>${esc(x.name||"Member")}${me&&!clickable?" (you)":""}</b><span class="evb"><i style="width:${pc}%"${metCls?' class="met"':""}></i></span><span class="n">${num}</span><span class="st">${sub}</span></div>`}).join("");
+ return {tabs,body,label:LBP[lbp]+(lbp==="day"?"":" · rounds")};
+}
 
 function renderPeople(){
  $("people").hidden=!!cloudUser;if(cloudUser)$("addp").hidden=true;
@@ -478,26 +579,29 @@ function renderToday(){
   $("rounds").innerHTML="";$("fill").style.width="0";$("count").textContent="";$("last").textContent="";$("logbtn").disabled=true;$("obtn").disabled=true;
   $("nlabel").textContent="";$("ntitle").textContent="";$("nlist").innerHTML="";$("nnote").textContent="";$("circs").innerHTML="";renderChips();return;
  }
- const D=DAYS[i.type], c=done(sel);
+ const D=DAYS[i.type], M=mixOf(i), c=done(sel);
  $("dlabel").textContent=who+(isT?"Today · ":"")+dt+" · Week "+i.week+", day "+(i.n+1);
  $("wname").textContent=(i.type==="R"?"":"Day "+i.type+" · ")+D.name;
+ $("dlabel").textContent+=M.count>1?" · Mix "+(M.k+1)+" of "+M.count:"";
  $("target").innerHTML=`Target: <b>${i.target} rounds</b>`+(i.type==="R"?" (walks and stretches)":" · "+i.ph.s);
- let h="";for(let k=0;k<8;k++){const x=rr[k],on=!!x,sb=on&&typeof x==="object";const lab=sb?esc(x.a)+(x.m?" "+x.m+"m":""):on?tfmt(x):"";h+=`<button class="rd${on?" on":""}${sb?" sub":""}${k>=i.target?" extra":""}" data-k="${k}" aria-pressed="${on}" aria-label="Round ${k+1}${k>=i.target?" (bonus)":""}${on?", "+lab:""}">${k+1}${on?`<small>${lab}</small>`:""}</button>`}
+ let lastOn=-1;rr.forEach((x,k)=>{if(x)lastOn=k});
+ const slots=Math.max(8,i.target,lastOn+2);
+ let h="";for(let k=0;k<slots;k++){const x=rr[k],on=!!x,sb=on&&typeof x==="object";const lab=sb?esc(x.a)+(x.m?" "+x.m+"m":""):on?tfmt(x):"";h+=`<button class="rd${on?" on":""}${sb?" sub":""}${k>=i.target?" extra":""}" data-k="${k}" aria-pressed="${on}" aria-label="${!on&&k>=8&&k===slots-1?"Add a bonus round":"Round "+(k+1)}${k>=i.target?" (bonus)":""}${on?", "+lab:""}">${!on&&k>=8&&k===slots-1?"+":k+1}${on?`<small>${lab}</small>`:""}</button>`}
  $("rounds").innerHTML=h;
  $("fill").style.width=Math.min(100,c/i.target*100)+"%";
- $("count").textContent=c>=i.target?`Goal met: ${c} of ${i.target} rounds ✓`:`${c} of ${i.target} rounds done`;
+ $("count").textContent=c>i.target?`Goal met: ${c} rounds, ${c-i.target} bonus ✓`:c===i.target?`Goal met: ${c} of ${i.target} rounds ✓`:`${c} of ${i.target} rounds done`;
  const times=rr.filter(Boolean).map(ts), lastT=times.length?Math.max(...times):0;
  $("last").textContent=lastT&&isT?`Last at ${tfmt(lastT)} · next around ${tfmt(lastT+45*60000)}`:"";
- const nx=[...Array(8).keys()].find(k=>!rr[k]);
- $("logbtn").disabled=nx===undefined;$("obtn").disabled=nx===undefined;renderChips();
- $("logbtn").textContent=nx===undefined?"All 8 rounds done":`Log round ${nx+1}`;
- const k=nx===undefined?7:nx, circ=k%2===0?1:2;
- $("nlabel").textContent=nx===undefined?"All done":`Up next · Round ${k+1}`;
- $("ntitle").textContent=`Circuit ${circ}`+(i.type==="R"?"":" · about 3–5 minutes");
- $("nlist").innerHTML=D["c"+circ].map((id,j)=>exHTML(id,j===0)).join("");
- $("nnote").textContent=i.type==="R"?"Recovery day: keep it light so you're fresh tomorrow.":"Rest 30–60 seconds between moves. Tap a move for how-to.";
+ let nx=0;while(rr[nx])nx++;
+ $("logbtn").disabled=false;$("obtn").disabled=false;renderChips();
+ $("logbtn").textContent=nx>=i.target?`Log bonus round ${nx+1}`:`Log round ${nx+1}`;
+ const k=nx, circ=k%2===0?1:2;
+ $("nlabel").textContent=k>=i.target?`Bonus · Round ${k+1}`:`Up next · Round ${k+1}`;
+ $("ntitle").textContent=`Circuit ${circ}`+(i.type==="R"?"":" · twice through, about 8 minutes");
+ $("nlist").innerHTML=M["c"+circ].map((id,j)=>exHTML(id,j===0)).join("");
+ $("nnote").textContent=i.type==="R"?"Recovery day: keep it light so you're fresh tomorrow.":"Do every move, then go through the list a second time. Rest 30–60 seconds between moves. Tap a move for how-to.";
  $("ctitle").textContent=(isT?"Today's":"This day's")+" two circuits";
- $("circs").innerHTML=[1,2].map(n=>`<div class="circ"><h3>Circuit ${n}</h3><p>Rounds ${n===1?"1, 3, 5, 7":"2, 4, 6, 8"}</p>${D["c"+n].map(id=>exHTML(id,false)).join("")}</div>`).join("");
+ $("circs").innerHTML=[1,2].map(n=>`<div class="circ"><h3>Circuit ${n}</h3><p>Rounds ${n===1?"1, 3, 5, 7":"2, 4, 6, 8"}${i.type==="R"?"":" · twice through"}</p>${M["c"+n].map(id=>exHTML(id,false)).join("")}</div>`).join("");
  if(document.activeElement.id!=="walk")$("walk").value=r.walk??"";
  if(document.activeElement.id!=="weight")$("weight").value=r.weight??"";
  if(document.activeElement.id!=="notes")$("notes").value=r.notes??"";
@@ -510,22 +614,39 @@ function renderStats(){
  $("sStreak").textContent=s;$("sWeek").textContent=wk;$("sMet").textContent=m;$("sTotal").textContent=total;
  const si=info(sel), w=Math.max(si.week,1), ws=add(P.start,(w-1)*7);
  $("wtitle").textContent=(multi()?P.name+" · ":"")+"Week "+w+(w>8?" · keep going":" of 8");
- $("wsets").textContent=si.ph?si.ph.s:"";
+ $("wsets").textContent=si.ph?si.ph.s[0].toUpperCase()+si.ph.s.slice(1):"";
  let h="";for(let k=0;k<7;k++){const d=add(ws,k),i=info(d),c=done(d),p=i.target?Math.min(100,c/i.target*100):0,dd=parse(d);
-  h+=`<button class="day${d===sel?" sel":""}${met(d)?" met":""}" data-d="${d}" aria-label="${dd.toLocaleDateString([],{weekday:"long",month:"short",day:"numeric"})}, ${c} of ${i.target} rounds"><span class="dw">${dd.toLocaleDateString([],{weekday:"short"})}</span><span class="dn">${dd.getDate()}</span><span class="dt">${i.type==="R"?"Rest":i.type?"Day "+i.type:""}</span><div class="db"><i style="height:${p}%"></i></div><span class="dc">${c}/${i.target}</span></button>`}
+  h+=`<button class="day${d===sel?" sel":""}${met(d)?" met":""}" data-d="${d}" aria-label="${dd.toLocaleDateString([],{weekday:"long",month:"short",day:"numeric"})}, ${c} of ${i.target} rounds"><span class="dw">${dd.toLocaleDateString([],{weekday:"short"})}</span><span class="dn">${dd.getDate()}</span><span class="dt">${i.type==="R"?"Rest":i.type?"Day "+i.type+"·"+(mixOf(i).k+1):""}</span><div class="db"><i style="height:${p}%"></i></div><span class="dc">${c}/${i.target}</span></button>`}
  $("week").innerHTML=h;
  $("sub").textContent="8 weeks of short rounds while you work or watch TV · "+(multi()?P.name+" ":"")+"started "+parse(P.start).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"});
  const ev=$("everyone");ev.hidden=!multi();
- if(multi())ev.innerHTML=`<h2>Everyone today</h2>`+state.people.map(p=>{const i=info(t,p.id),c=done(t,p.id),pc=i.target?Math.min(100,c/i.target*100):0;
-  return `<button class="evr${p.id===state.cur?" cur":""}" data-p="${esc(p.id)}"><b>${esc(p.name)}</b><span class="evb"><i style="width:${pc}%"${c>=i.target&&i.target?' class="met"':""}></i></span><span>${i.type?c+"/"+i.target:"—"}</span></button>`}).join("");
+ if(multi()){const mem=state.people.map(p=>{const rs={};for(const d in days(p.id)){const c=done(d,p.id);if(c)rs[d]=c}return{id:p.id,name:p.name,start:p.start,rounds:rs}});
+  const L=lbHTML(mem,state.cur,true);ev.innerHTML=`<div class="gtop"><h2 style="margin:0">Leaderboard</h2><span class="lbl">${L.label}</span></div>${L.tabs}${L.body}<p class="note">Tap a name to switch to that person. Change names in Settings below.</p>`}
 }
 function renderPlan(){
- $("rot").innerHTML="ABCR".split("").map(t=>{const D=DAYS[t];return `<div class="rc${t==="R"?" r":""}"><b>${t}</b><h3>${D.name}</h3><p>${D.why} Circuit 1: ${D.c1.map(x=>EX[x].n).join(", ")}. Circuit 2: ${D.c2.map(x=>EX[x].n).join(", ")}.</p></div>`}).join("");
+ $("rot").innerHTML="ABCR".split("").map(t=>{const D=DAYS[t];return `<div class="rc${t==="R"?" r":""}"><b>${t}</b><h3>${D.name}</h3><p>${D.why}</p>${D.mixes.map((m,k)=>`<p class="mx"><b>${D.mixes.length>1?"Mix "+(k+1):"Every time"}</b> ${m.c1.map(x=>EX[x].n).join(", ")} · then ${m.c2.map(x=>EX[x].n).join(", ")}</p>`).join("")}</div>`}).join("");
  $("steps").innerHTML=PHASES.map(p=>`<div class="step"><span class="lbl">${p.w}</span><div class="trk"><div class="${p.r===8?"full":""}" style="width:${p.r/8*100}%">${p.r} rounds · ${p.s}</div></div></div>`).join("")+`<div class="step"><span class="lbl">Recovery</span><div class="trk"><div style="width:37.5%;background:var(--hhi);color:var(--fillink)">3 rounds</div></div></div>`;
- const groups=[["Legs",["goblet","rdl","lunge","calf"]],["Upper body",["pushup","row","press","curl","tri"]],["Core",["plank","situp","twist"]],["Cardio & recovery",["thruster","jacks","walk","stretch"]]];
+ const groups=[["Legs",["goblet","sumo","rdl","lunge","split","latlunge","stepup","bridge","wallsit","calf"]],["Upper body",["pushup","floorpress","row","rfly","press","latraise","curl","hammer","tri","dips"]],["Core",["plank","splank","situp","bicycle","twist","legraise","deadbug"]],["Cardio",["thruster","jacks","burpee","skaters","climbers","highknees","boxing"]],["Recovery",["walk","stretch"]]];
+ $("subs").tBodies[0].innerHTML=ACTS.map(a=>{const r=v=>{const n=a.met*v/(ROUND_MET*ROUND_MIN);return (Math.round(n*10)/10)+" rounds"};return `<tr><td data-l="Activity"><b>${a.n}</b>${a.note?` <span style="color:var(--mute)">(${a.note})</span>`:""}</td><td data-l="METs">${a.met}</td><td data-l="1 round">${minPerRound(a.met)} min</td><td data-l="10 min">${r(10)}</td><td data-l="30 min">${r(30)}</td></tr>`}).join("");
  $("guide").innerHTML=groups.map(([g,ids])=>`<div style="break-inside:avoid;margin-bottom:18px"><h3>${g}</h3>${ids.map(id=>exHTML(id,false)).join("")}</div>`).join("");
 }
+let countTouched=false;
+function lastWeight(pid){const ds=Object.keys(days(pid)).sort().reverse();for(const d of ds){const w=parseFloat(days(pid)[d].weight);if(w>0)return w}return 0}
+function renderHint(){
+ const name=$("oname").value.trim(), min=Math.round(+$("omin").value||0), known=actMet(name);
+ $("oint").hidden=!name||known!==null;
+ const met=known!==null?known:INTENSITY[$("oint").value];
+ if(!name||!min){$("ohint").textContent="";return}
+ const n=suggestRounds(met,min);
+ const oc=$("ocount"),need=Math.max(8,n);if(oc.options.length<need){for(let v=oc.options.length+1;v<=need;v++)oc.add(new Option("= "+v+" rounds",String(v)))}
+ if(!countTouched&&n>0)oc.value=String(n);
+ const lb=lastWeight(),kcal=lb?Math.round(met*3.5*(lb*0.4536)/200*min):0;
+ const per=minPerRound(met);
+ $("ohint").innerHTML=n>0?`Suggested: <b>${n} round${n>1?"s":""}</b>. ${esc(name)} at ${met} METs for ${min} min burns about as much as ${n} round${n>1?"s":""}${kcal?`, roughly ${kcal} calories at ${lb} lb`:""}. About ${per} min = 1 round.`
+  :`That's a bit short to count. About ${per} min of ${esc(name)} = 1 round.`;
+}
 function renderChips(){
+ renderHint();
  const cur=$("oname").value.trim().toLowerCase();
  $("chips").innerHTML=[...PRESETS,...(state.custom||[])].map(n=>`<button type="button" data-n="${esc(n)}" class="${n.toLowerCase()===cur?"pick":""}">${esc(n)}</button>`).join("");
 }
@@ -541,23 +662,28 @@ function setRec(d,patch){const r=rec(d);days()[d]={r:[...(r.r||[])],walk:r.walk?
 function pick(pid){if(!state.people.some(p=>p.id===pid))return;state.cur=pid;rmArm=false;local();render()}
 
 $("people").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="addbtn"){$("addp").hidden=false;$("pname").focus();return}pick(b.dataset.p)});
-$("everyone").addEventListener("click",e=>{const b=e.target.closest(".evr");if(b)pick(b.dataset.p)});
+$("everyone").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)pick(b.dataset.p)});
+$("everyone").addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const b=e.target.closest("[data-p]");if(b){e.preventDefault();pick(b.dataset.p)}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-lbp]");if(!b)return;lbp=b.dataset.lbp;try{localStorage.setItem("otc.lbp",lbp)}catch(x){}render()});
 $("addp").addEventListener("submit",e=>{e.preventDefault();const n=$("pname").value.trim();if(!n)return;const id="p"+Date.now().toString(36);state.people.push({id,name:n,start:today()});state.data[id]={};state.cur=id;$("pname").value="";$("addp").hidden=true;saveSettings();subPeople();sel=today();render()});
 $("pcancel").addEventListener("click",()=>{$("addp").hidden=true;$("pname").value=""});
 $("rename").addEventListener("change",e=>{const n=e.target.value.trim();if(!n||n===person().name)return;person().name=n;saveSettings();render()});
 $("premove").addEventListener("click",()=>{const P=person();if(P.id==="me")return;if(!rmArm){rmArm=true;renderPeople();setTimeout(()=>{rmArm=false;renderPeople()},5000);return}state.people=state.people.filter(p=>p.id!==P.id);state.cur="me";rmArm=false;saveSettings();render()});
-$("rounds").addEventListener("click",e=>{const b=e.target.closest(".rd");if(!b)return;const k=+b.dataset.k,r=[...(rec(sel).r||[])];while(r.length<8)r.push(0);r[k]=r[k]?0:Date.now();setRec(sel,{r})});
-$("logbtn").addEventListener("click",()=>{const r=[...(rec(sel).r||[])];while(r.length<8)r.push(0);const k=r.findIndex(x=>!x);if(k<0)return;r[k]=Date.now();setRec(sel,{r})});
-$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("oname").value=b.dataset.n;renderChips();$("omin").focus()});
-$("oname").addEventListener("input",renderChips);
+$("rounds").addEventListener("click",e=>{const b=e.target.closest(".rd");if(!b)return;const k=+b.dataset.k,r=[...(rec(sel).r||[])];while(r.length<=k)r.push(0);r[k]=r[k]?0:Date.now();setRec(sel,{r})});
+$("logbtn").addEventListener("click",()=>{const r=[...(rec(sel).r||[])];let k=r.findIndex(x=>!x);if(k<0){k=r.length;r.push(0)}r[k]=Date.now();setRec(sel,{r})});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("oname").value=b.dataset.n;countTouched=false;renderChips();$("omin").focus()});
+$("oname").addEventListener("input",()=>{countTouched=false;renderChips()});
+$("omin").addEventListener("input",renderHint);
+$("oint").addEventListener("change",()=>{countTouched=false;renderHint()});
+$("ocount").addEventListener("change",()=>{countTouched=true});
 $("obtn").addEventListener("click",()=>{
  const name=$("oname").value.trim()||"Activity", m=Math.max(0,Math.round(+$("omin").value||0)), n=+$("ocount").value||1;
- const r=[...(rec(sel).r||[])];while(r.length<8)r.push(0);
- const t=Date.now();let left=n;for(let k=0;k<8&&left;k++)if(!r[k]){r[k]={t,a:name,m};left--}
- if(left===n)return;
+ const r=[...(rec(sel).r||[])];
+ const known=actMet(name), met=known!==null?known:INTENSITY[$("oint").value];
+ const t=Date.now();let left=n;for(let k=0;left>0;k++)if(!r[k]){r[k]={t,a:name,m,met};left--}
  const lc=name.toLowerCase();
  if(name!=="Activity"&&!PRESETS.some(p=>p.toLowerCase()===lc)&&!(state.custom||[]).some(p=>p.toLowerCase()===lc)){state.custom=[name,...(state.custom||[])].slice(0,8);saveSettings()}
- $("oname").value="";$("omin").value="";$("ocount").value="1";
+ $("oname").value="";$("omin").value="";$("ocount").value="1";countTouched=false;$("oint").value="moderate";
  setRec(sel,{r});
 });
 $("week").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b)return;sel=b.dataset.d;render();location.hash="today"});
@@ -599,27 +725,48 @@ function renderAcct(){
  else a.innerHTML=`<button type="button" id="sin">Sign in</button>`;
 }
 function openSignin(msg){$("signin").hidden=false;if(msg)$("simsg").innerHTML=msg;$("simsg2").textContent="";}
+let demo=false;
+function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}
+function sampleMember(id,name,startAgo,style){
+ const t=today(),start=add(t,-startAgo),rounds={};
+ for(let d=start;d<=t;d=add(d,1)){const i=infoS(d,start);if(!i.type)continue;const r=seeded(name+d),dow=parse(d).getDay(),g=i.target;let c;
+  if(style==="steady")c=r<.88?g+(r<.2?1:0):g-1;
+  else if(style==="mixed")c=r<.6?g:r<.85?g-2:Math.max(0,g-3);
+  else if(style==="weekend")c=(dow===0||dow===6)?g+2:(r<.5?1:2);
+  else c=g+(r<.3?1:0);
+  if(d===t)c=Math.min(c,Math.max(1,Math.round(g*.6)));
+  if(c>0)rounds[d]=Math.min(8,c)}
+ return{id,name,start,rounds};
+}
+function sampleMembers(){
+ const meR={};for(const d in days("me")){const c=done(d,"me");if(c)meR[d]=c}
+ return[{id:"me",name:cloudUser?myName():(person("me").name||"You"),start:person("me").start,rounds:meR},
+  sampleMember("s1","Sam",70,"steady"),sampleMember("s2","Priya",45,"mixed"),sampleMember("s3","Marcus",60,"weekend"),sampleMember("s4","Dana",4,"new")];
+}
 function renderGroups(){
  renderAcct();
  const el=$("groups");if(!el)return;
- if(!cloudOn){el.hidden=true;return}
+ if(demo){el.hidden=false;const L=lbHTML(sampleMembers(),"me",false);
+  el.innerHTML=`<div class="gtop"><h2 style="margin:0">Office crew <span class="sample">Sample</span></h2><button type="button" class="gleave" id="gdemox">Close sample</button></div>
+  <p class="gcode">Invite code <b>K7M2QD</b><span class="lbl">Sam, Priya, Marcus and Dana are made-up people to show how a group works. Your row uses your real rounds.</span></p>
+  <div class="gtop"><span class="lbl">${L.label}</span></div>${L.tabs}${L.body}`;return}
+ if(!cloudOn){el.hidden=false;el.innerHTML=`<div class="gempty"><p><b>See how groups work.</b> Preview a sample group of made-up friends on the leaderboard.</p><button type="button" id="gdemo">See a sample group</button></div>`;return}
  el.hidden=false;
- if(!cloudUser){el.innerHTML=`<div class="gempty"><p><b>Work out with friends.</b> Sign in to sync across your devices and see your group's rounds live.</p><button type="button" id="gsignin">Sign in</button></div>`;return}
+ if(!cloudUser){el.innerHTML=`<div class="gempty"><p><b>Work out with friends.</b> Sign in to sync across your devices and see your group's rounds live.</p><span class="gbtns"><button type="button" id="gdemo" class="alt">See a sample</button><button type="button" id="gsignin">Sign in</button></span></div>`;return}
  const G=groups.find(g=>g.id===gsel);
  const t=today();
  let h=`<div class="gtop"><h2 style="margin:0">${G?esc(G.name):"Your group"}</h2>${G?`<button type="button" class="gleave" id="gleave">Leave group</button>`:""}</div>`;
  h+=`<div class="gchips">${groups.map(g=>`<button type="button" data-g="${esc(g.id)}" class="${g.id===gsel?"cur":""}">${esc(g.name)}</button>`).join("")}<button type="button" class="ghost" id="gnew">+ New group</button><button type="button" class="ghost" id="gjoin">Join with code</button></div>`;
- h+=`<form class="gform" id="gform" ${gmode?"":"hidden"}><label class="sr" for="ginput">${gmode==="join"?"Invite code":"Group name"}</label><input id="ginput" maxlength="${gmode==="join"?6:30}" placeholder="${gmode==="join"?"Invite code, like K7M2QD":"Group name, like Office crew"}" autocomplete="off"><button type="submit">${gmode==="join"?"Join":"Create"}</button><button type="button" class="cancel" id="gcancel">Cancel</button></form>`;
+ const GF={join:["Invite code","Invite code, like K7M2QD",6,"Join"],new:["Group name","Group name, like Office crew",30,"Create"],name:["Your name on the leaderboard","Your name",24,"Save"]}[gmode]||["","",30,""];
+ h+=`<form class="gform" id="gform" ${gmode?"":"hidden"}><label class="sr" for="ginput">${GF[0]}</label><input id="ginput" maxlength="${GF[2]}" placeholder="${GF[1]}" autocomplete="off"${gmode==="name"?` value="${esc(myName())}"`:""}><button type="submit">${GF[3]}</button><button type="button" class="cancel" id="gcancel">Cancel</button></form>`;
  h+=`<p class="gerr" role="status">${esc(gerr)}</p>`;
- if(!G){h+=`<div class="gempty"><p>You're not in a group yet. Create one and share the code, or join with a code someone sent you.</p></div>`;el.innerHTML=h;return}
+ if(!G){h+=`<div class="gempty"><p>You're not in a group yet. Create one and share the code, or join with a code someone sent you.</p><button type="button" id="gdemo" class="alt">See a sample group</button></div>`;el.innerHTML=h;return}
  h+=`<p class="gcode">Invite code <b>${esc(G.code)}</b><button type="button" id="gcopy">Copy invite</button></p>`;
- const rows=[...gmembers].sort((a,b)=>(b.id===cloudUser.uid)-(a.id===cloudUser.uid)||String(a.name).localeCompare(String(b.name)));
- h+=rows.map(m=>{
-  const st=String(m.start||t), r=m.rounds||{}, i=infoS(t,st), c=+r[t]||0, pc=i.target?Math.min(100,c/i.target*100):0;
-  const ok=d=>{const k=infoS(d,st);return !!k.type&&(+r[d]||0)>=k.target};
-  let s=0,d=ok(t)?t:add(t,-1);while(s<400&&infoS(d,st).type&&ok(d)){s++;d=add(d,-1)}
-  return `<div class="grow${m.id===cloudUser.uid?" me":""}"><b>${esc(m.id===cloudUser.uid?"You":m.name||"Member")}</b><span class="evb"><i style="width:${pc}%"${c>=i.target&&i.target?' class="met"':""}></i></span><span class="n">${i.type?c+"/"+i.target:"—"}</span><span class="st">${s} day streak</span></div>`;
- }).join("");
+ const mem=gmembers.map(m=>m.id===cloudUser.uid?{id:m.id,name:myName(),start:person("me").start,rounds:roundsMap()}:{id:m.id,name:String(m.name||"Member"),start:String(m.start||t),rounds:m.rounds||{}});
+ if(!mem.some(m=>m.id===cloudUser.uid))mem.push({id:cloudUser.uid,name:myName(),start:person("me").start,rounds:roundsMap()});
+ const L=lbHTML(mem,cloudUser.uid,false);
+ h+=`<div class="gtop"><span class="lbl">${L.label}</span><button type="button" class="gleave" id="gname">Change my name</button></div>${L.tabs}${L.body}`;
+
  el.innerHTML=h;
  if(gmode){const gi=$("ginput");if(gi&&document.activeElement!==gi)gi.focus()}
 }
@@ -715,11 +862,14 @@ if(cloudOn){
 }
 document.addEventListener("click",e=>{
  const id=e.target.closest("button")?.id;
+ if(id==="gdemo"){demo=true;renderGroups();return}
+ if(id==="gdemox"){demo=false;renderGroups();return}
  if(id==="sin"||id==="gsignin")openSignin();
  else if(id==="sout")fauth&&fauth.signOut();
  else if(id==="siclose")$("signin").hidden=true;
  else if(id==="gnew"){gmode="new";gerr="";renderGroups()}
  else if(id==="gjoin"){gmode="join";gerr="";renderGroups()}
+ else if(id==="gname"){gmode="name";gerr="";renderGroups()}
  else if(id==="gcancel"){gmode="";gerr="";renderGroups()}
  else if(id==="gleave")leaveGroup().catch(err=>{gerr="Couldn't leave the group. Try again.";cloudErr(err);renderGroups()});
  else if(id==="gcopy"){const G=groups.find(g=>g.id===gsel);if(!G)return;const msg=`Join my Off The Couch group "${G.name}": go to ${location.origin+location.pathname}, sign in, tap "Join with code" and enter ${G.code}`;
@@ -728,6 +878,7 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("submit",e=>{
  if(e.target.id==="gform"){e.preventDefault();const v=$("ginput").value.trim();if(!v)return;
+  if(gmode==="name"){person("me").name=v.slice(0,24);gmode="";gerr="";saveSettings();render();return}
   const p=gmode==="join"?joinGroup(v):createGroup(v);
   p.catch(err=>{gerr=gmode==="join"?"Couldn't join that group. Check the code and try again.":"Couldn't create the group. Try again.";cloudErr(err);renderGroups()})}
  else if(e.target.id==="eform"){e.preventDefault();if(!fauth)return;const em=$("email").value.trim();if(!em)return;
